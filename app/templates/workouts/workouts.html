@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Workout History | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 04</span> Training Log</span>
+    <h1 class="dp-opening-title">Workouts</h1>
+    <p class="dp-opening-sub">
+      Track exercise entries with workout type, sets, reps, weight (kg), duration, and session notes.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('workouts.new_workout') }}" class="dp-dial-btn">
+      <span class="dp-dial-icon" aria-hidden="true">+</span>
+      <span class="dp-dial-label">Log<br>Workout</span>
+    </a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<!-- 7-Day Activity Summary Screen -->
+<section class="dp-field mb-6">
+  <div class="dp-bay-header">
+    <div>
+      <span class="dp-field-label">Last 7 Days Summary</span>
+      <div class="dp-field-value mt-1">
+        {{ summary_7d.total_workouts }} <span class="dp-field-unit">entries</span>
+        &middot;
+        {{ summary_7d.total_minutes }} <span class="dp-field-unit">minutes</span>
+      </div>
+    </div>
+    <span class="dp-field-label">Daily Minutes Distribution</span>
+  </div>
+  <div class="dp-bar-grid">
+    {% for day in summary_7d.days %}
+      <div class="dp-bar-col">
+        <span class="dp-field-label">{{ day.minutes }}m</span>
+        <div class="dp-bar-rail">
+          <div class="dp-bar-fill" style="height: {{ day.bar_pct }}%;"></div>
+        </div>
+        <span class="dp-field-label">{{ day.label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="dp-well mb-6">
+  <form method="get" action="{{ url_for('workouts.workouts') }}" class="flex flex-wrap items-end justify-between gap-3">
+    <div class="dp-form-group min-w-[200px]">
+      <label for="workout-filter-date" class="dp-label">Filter by Date</label>
+      <input
+        id="workout-filter-date"
+        name="date"
+        type="date"
+        max="{{ today_str }}"
+        value="{{ filter_date_str }}"
+        class="dp-input"
+      >
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="dp-key dp-key--primary">Apply Date</button>
+      {% if filter_date_str %}
+        <a href="{{ url_for('workouts.workouts') }}" class="dp-key">Show All Dates</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="dp-panel">
+  <div class="dp-bay-header">
+    <span class="dp-bay-tag"><span class="dp-bay-num">01</span> Logged Entries</span>
+    <span class="dp-badge">{{ total_count }} total</span>
+  </div>
+
+  {% if workouts %}
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Exercise</th>
+            <th>Sets &times; Reps</th>
+            <th>Weight</th>
+            <th>Duration</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for workout in workouts %}
+            <tr>
+              <td class="font-mono text-sm whitespace-nowrap">{{ workout.workout_date.isoformat() }}</td>
+              <td><span class="dp-badge dp-badge--accent">{{ workout.workout_type }}</span></td>
+              <td class="font-semibold">{{ workout.exercise_name }}</td>
+              <td class="font-mono text-sm">
+                {% if workout.sets and workout.reps %}
+                  {{ workout.sets }} &times; {{ workout.reps }}
+                {% elif workout.sets %}
+                  {{ workout.sets }} sets
+                {% else %}
+                  &mdash;
+                {% endif %}
+              </td>
+              <td class="font-mono text-sm">
+                {% if workout.weight_kg is not none %}{{ workout.weight_kg }} kg{% else %}&mdash;{% endif %}
+              </td>
+              <td class="font-mono font-semibold whitespace-nowrap">{{ workout.duration_minutes }} min</td>
+              <td class="text-sm max-w-[220px]">{{ workout.notes or "—" }}</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <a href="{{ url_for('workouts.edit_workout', workout_id=workout.workout_id) }}" class="dp-key dp-key--sm">Edit</a>
+                  <form
+                    method="post"
+                    action="{{ url_for('workouts.remove_workout', workout_id=workout.workout_id) }}"
+                    data-confirm="Delete this '{{ workout.exercise_name }}' workout entry?"
+                    class="m-0"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="dp-key dp-key--sm dp-key--danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if total_pages > 1 %}
+      <nav class="flex items-center justify-between gap-3 mt-5" aria-label="Workout history pagination">
+        {% if page > 1 %}
+          <a href="{{ url_for('workouts.workouts', date=filter_date_str or None, page=page - 1) }}" class="dp-key dp-key--sm">Previous</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span class="dp-meta">Page {{ page }} of {{ total_pages }}</span>
+        {% if page < total_pages %}
+          <a href="{{ url_for('workouts.workouts', date=filter_date_str or None, page=page + 1) }}" class="dp-key dp-key--sm">Next</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="dp-well text-center py-8">
+      <h2 class="text-xl font-bold m-0 mb-2">No workouts recorded</h2>
+      <p class="dp-meta m-0 mb-4">Log an exercise entry with type, sets, reps, weight, or duration.</p>
+      <a href="{{ url_for('workouts.new_workout') }}" class="dp-key dp-key--accent">+ Log Workout</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+

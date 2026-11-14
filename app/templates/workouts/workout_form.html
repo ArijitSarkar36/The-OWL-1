@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Workout" if mode == "edit" else "Add Workout" }} | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 04</span> Exercise Logger</span>
+    <h1 class="dp-opening-title">{{ "Edit Workout" if mode == "edit" else "Log Workout" }}</h1>
+    <p class="dp-opening-sub">
+      Record one exercise entry with date, workout category, sets/reps/weight, and session duration.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('workouts.workouts') }}" class="dp-key">Back to Workouts</a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<section class="max-w-2xl mx-auto">
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">01</span> Exercise Entry</span>
+      <span class="dp-meta">Stored in workouts table</span>
+    </div>
+
+    <form
+      id="workout-form"
+      method="post"
+      action="{{ url_for('workouts.edit_workout', workout_id=workout_id) if mode == 'edit' else url_for('workouts.new_workout') }}"
+      class="flex flex-col gap-4"
+      novalidate
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="dp-grid-2">
+        <div class="dp-form-group">
+          <label for="workout_date" class="dp-label">Workout Date *</label>
+          <input
+            id="workout_date"
+            name="workout_date"
+            type="date"
+            max="{{ today_str }}"
+            required
+            value="{{ form_data.get('workout_date', today_str) }}"
+            class="dp-input {% if errors.get('workout_date') %}dp-input--error{% endif %}"
+          >
+          {% if errors.get('workout_date') %}
+            <p class="dp-error-text">{{ errors.get('workout_date') }}</p>
+          {% endif %}
+        </div>
+
+        <div class="dp-form-group">
+          <label for="workout_type" class="dp-label">Workout Type *</label>
+          <select
+            id="workout_type"
+            name="workout_type"
+            required
+            class="dp-select {% if errors.get('workout_type') %}dp-select--error{% endif %}"
+          >
+            {% for preset in workout_presets %}
+              <option value="{{ preset }}" {% if form_data.get('workout_type') == preset %}selected{% endif %}>
+                {{ preset }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if errors.get('workout_type') %}
+            <p class="dp-error-text">{{ errors.get('workout_type') }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div id="custom-workout-type-group" class="dp-form-group {% if form_data.get('workout_type') != 'Other' %}hidden{% endif %}">
+        <label for="custom_workout_type" class="dp-label">Custom Workout Type (max 50 chars) *</label>
+        <input
+          id="custom_workout_type"
+          name="custom_workout_type"
+          type="text"
+          maxlength="50"
+          value="{{ form_data.get('custom_workout_type', '') }}"
+          placeholder="e.g. Mobility & Stretching"
+          class="dp-input {% if errors.get('custom_workout_type') %}dp-input--error{% endif %}"
+        >
+        {% if errors.get('custom_workout_type') %}
+          <p class="dp-error-text">{{ errors.get('custom_workout_type') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="dp-grid-2">
+        <div class="dp-form-group">
+          <label for="exercise_name" class="dp-label">Exercise / Activity Name *</label>
+          <input
+            id="exercise_name"
+            name="exercise_name"
+            type="text"
+            maxlength="100"
+            required
+            value="{{ form_data.get('exercise_name', '') }}"
+            placeholder="e.g. Barbell Bench Press, Pull-ups, 5 km Run"
+            class="dp-input {% if errors.get('exercise_name') %}dp-input--error{% endif %}"
+          >
+          {% if errors.get('exercise_name') %}
+            <p class="dp-error-text">{{ errors.get('exercise_name') }}</p>
+          {% endif %}
+        </div>
+
+        <div class="dp-form-group">
+          <label for="duration_minutes" class="dp-label">Duration (minutes) *</label>
+          <input
+            id="duration_minutes"
+            name="duration_minutes"
+            type="number"
+            min="1"
+            max="1440"
+            step="1"
+            required
+            value="{{ form_data.get('duration_minutes', '') }}"
+            placeholder="45"
+            class="dp-input {% if errors.get('duration_minutes') %}dp-input--error{% endif %}"
+          >
+          {% if errors.get('duration_minutes') %}
+            <p class="dp-error-text">{{ errors.get('duration_minutes') }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="dp-well">
+        <p class="dp-label m-0 mb-3">Optional Strength Metrics</p>
+        <div class="dp-grid-3">
+          <div class="dp-form-group">
+            <label for="sets" class="dp-label">Sets</label>
+            <input
+              id="sets"
+              name="sets"
+              type="number"
+              min="1"
+              max="100"
+              step="1"
+              value="{{ form_data.get('sets', '') }}"
+              placeholder="3"
+              class="dp-input {% if errors.get('sets') %}dp-input--error{% endif %}"
+            >
+            {% if errors.get('sets') %}
+              <p class="dp-error-text">{{ errors.get('sets') }}</p>
+            {% endif %}
+          </div>
+
+          <div class="dp-form-group">
+            <label for="reps" class="dp-label">Reps</label>
+            <input
+              id="reps"
+              name="reps"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              value="{{ form_data.get('reps', '') }}"
+              placeholder="10"
+              class="dp-input {% if errors.get('reps') %}dp-input--error{% endif %}"
+            >
+            {% if errors.get('reps') %}
+              <p class="dp-error-text">{{ errors.get('reps') }}</p>
+            {% endif %}
+          </div>
+
+          <div class="dp-form-group">
+            <label for="weight_kg" class="dp-label">Weight (kg)</label>
+            <input
+              id="weight_kg"
+              name="weight_kg"
+              type="number"
+              min="0"
+              max="1000"
+              step="0.25"
+              value="{{ form_data.get('weight_kg', '') }}"
+              placeholder="60.0 (0 for bodyweight)"
+              class="dp-input {% if errors.get('weight_kg') %}dp-input--error{% endif %}"
+            >
+            {% if errors.get('weight_kg') %}
+              <p class="dp-error-text">{{ errors.get('weight_kg') }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-form-group">
+        <label for="notes" class="dp-label">Notes (optional, max 1000 chars)</label>
+        <textarea
+          id="notes"
+          name="notes"
+          maxlength="1000"
+          class="dp-textarea {% if errors.get('notes') %}dp-textarea--error{% endif %}"
+          placeholder="Tempo, perceived effort, grip notes..."
+        >{{ form_data.get('notes', '') }}</textarea>
+        {% if errors.get('notes') %}
+          <p class="dp-error-text">{{ errors.get('notes') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button type="submit" class="dp-key dp-key--accent">
+          {{ "Update Workout" if mode == "edit" else "Save Workout" }}
+        </button>
+        <a href="{{ url_for('workouts.workouts') }}" class="dp-key">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/workouts.js') }}" defer></script>
+{% endblock %}

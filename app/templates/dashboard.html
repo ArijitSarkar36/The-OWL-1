@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 01</span> Daily Telemetry</span>
+    <h1 class="dp-opening-title">Dashboard</h1>
+    <p class="dp-opening-sub">
+      Live totals computed from your logged meals and workouts for
+      <strong>{{ selected_date.strftime('%d %b %Y') }}</strong>{% if selected_date == today %} (Today){% endif %}.
+    </p>
+  </div>
+
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('nutrition.new_meal') }}" class="dp-dial-btn">
+      <span class="dp-dial-icon" aria-hidden="true">+</span>
+      <span class="dp-dial-label">Log<br>Meal</span>
+    </a>
+    <a href="{{ url_for('workouts.new_workout') }}" class="dp-key dp-key--primary">
+      + Workout
+    </a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<!-- Date picker bar -->
+<section class="dp-well mb-6">
+  <form method="get" action="{{ url_for('dashboard.index') }}" class="flex flex-wrap items-end justify-between gap-3">
+    <div class="dp-form-group min-w-[200px]">
+      <label for="dashboard-date" class="dp-label">Inspect Date</label>
+      <input
+        id="dashboard-date"
+        name="date"
+        type="date"
+        max="{{ today.isoformat() }}"
+        value="{{ selected_date.isoformat() }}"
+        class="dp-input"
+      >
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="dp-key dp-key--primary">Load Date</button>
+      {% if selected_date != today %}
+        <a href="{{ url_for('dashboard.index') }}" class="dp-key">Jump to Today</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+{% if is_new_user %}
+  <section class="dp-panel mb-6">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">START</span> Empty Account</span>
+      <span class="dp-badge dp-badge--accent">Ready</span>
+    </div>
+    <h2 class="text-xl font-bold m-0 mb-2">No meals or workouts recorded yet</h2>
+    <p class="dp-opening-sub mb-4">
+      Your dashboard displays live database totals—nothing is pre-filled or simulated.
+      Log your first meal or workout to see your daily breakdown appear here.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="{{ url_for('nutrition.new_meal') }}" class="dp-key dp-key--accent">Add Your First Meal</a>
+      <a href="{{ url_for('workouts.new_workout') }}" class="dp-key dp-key--primary">Log a Workout</a>
+      <a href="{{ url_for('nutrition.foods') }}" class="dp-key">Browse Food Catalogue</a>
+    </div>
+  </section>
+{% endif %}
+
+<!-- Bay 02: Recessed dark nutrition screen -->
+<section class="mb-6">
+  <div class="dp-bay-header">
+    <span class="dp-bay-tag"><span class="dp-bay-num">02</span> Nutrition Readout // {{ selected_date.isoformat() }}</span>
+    <span class="dp-meta">Optional default reference: {{ default_targets.calories }} kcal &middot; {{ default_targets.protein }}g P &middot; {{ default_targets.carbs }}g C &middot; {{ default_targets.fat }}g F</span>
+  </div>
+
+  <div class="dp-grid-4">
+    <div class="dp-field">
+      <div class="flex items-center justify-between mb-1">
+        <span class="dp-field-label">Calories</span>
+        <span class="dp-lamp {% if daily_totals.calories > 0 %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+      </div>
+      <div class="dp-field-value">{{ daily_totals.calories }} <span class="dp-field-unit">kcal</span></div>
+      <div class="dp-meter-track" aria-hidden="true">
+        <div class="dp-meter-fill" style="width: {{ target_pcts.calories }}%;"></div>
+      </div>
+      <p class="dp-field-label m-0 mt-2">Ref: {{ default_targets.calories }} kcal ({{ target_pcts.calories }}%)</p>
+    </div>
+
+    <div class="dp-field">
+      <span class="dp-field-label">Protein</span>
+      <div class="dp-field-value mt-1">{{ daily_totals.protein }} <span class="dp-field-unit">g</span></div>
+      <div class="dp-meter-track" aria-hidden="true">
+        <div class="dp-meter-fill" style="width: {{ target_pcts.protein }}%;"></div>
+      </div>
+      <p class="dp-field-label m-0 mt-2">Ref: {{ default_targets.protein }} g ({{ target_pcts.protein }}%)</p>
+    </div>
+
+    <div class="dp-field">
+      <span class="dp-field-label">Carbohydrates</span>
+      <div class="dp-field-value mt-1">{{ daily_totals.carbs }} <span class="dp-field-unit">g</span></div>
+      <div class="dp-meter-track" aria-hidden="true">
+        <div class="dp-meter-fill" style="width: {{ target_pcts.carbs }}%;"></div>
+      </div>
+      <p class="dp-field-label m-0 mt-2">Ref: {{ default_targets.carbs }} g ({{ target_pcts.carbs }}%)</p>
+    </div>
+
+    <div class="dp-field">
+      <span class="dp-field-label">Fat</span>
+      <div class="dp-field-value mt-1">{{ daily_totals.fat }} <span class="dp-field-unit">g</span></div>
+      <div class="dp-meter-track" aria-hidden="true">
+        <div class="dp-meter-fill" style="width: {{ target_pcts.fat }}%;"></div>
+      </div>
+      <p class="dp-field-label m-0 mt-2">Ref: {{ default_targets.fat }} g ({{ target_pcts.fat }}%)</p>
+    </div>
+  </div>
+</section>
+
+<!-- Bay 03: Selected Day Activity -->
+<section class="dp-grid-2 mb-6">
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">03A</span> Meals on {{ selected_date.isoformat() }}</span>
+      <span class="dp-badge">{{ day_meals|length }} logged</span>
+    </div>
+
+    {% if day_meals %}
+      <div class="flex flex-col gap-3">
+        {% for meal in day_meals %}
+          <div class="dp-well flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="dp-badge dp-badge--accent">{{ meal.meal_type }}</span>
+              <p class="m-0 mt-1 text-sm font-medium">
+                {% for item in meal['items'] %}
+                  {{ item.food_name }} ({{ item.quantity_g }} g){% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="font-mono text-sm font-semibold">{{ meal.totals.calories }} kcal</div>
+              <div class="dp-label">P {{ meal.totals.protein }}g &middot; C {{ meal.totals.carbs }}g &middot; F {{ meal.totals.fat }}g</div>
+              <a href="{{ url_for('nutrition.edit_meal', meal_id=meal.meal_id) }}" class="dp-key dp-key--sm mt-1">Edit</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dp-meta m-0 mb-3">No meals recorded for {{ selected_date.isoformat() }}.</p>
+      <a href="{{ url_for('nutrition.new_meal') }}" class="dp-key dp-key--sm">+ Add Meal</a>
+    {% endif %}
+  </div>
+
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">03B</span> Workouts on {{ selected_date.isoformat() }}</span>
+      <span class="dp-badge">{{ day_workouts|length }} entries &middot; {{ day_workout_minutes }} min</span>
+    </div>
+
+    {% if day_workouts %}
+      <div class="flex flex-col gap-3">
+        {% for workout in day_workouts %}
+          <div class="dp-well flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="dp-badge dp-badge--accent">{{ workout.workout_type }}</span>
+              <p class="m-0 mt-1 font-semibold">{{ workout.exercise_name }}</p>
+              <p class="dp-meta m-0">
+                {% if workout.sets and workout.reps %}{{ workout.sets }} &times; {{ workout.reps }}{% endif %}
+                {% if workout.weight_kg is not none %} &middot; {{ workout.weight_kg }} kg{% endif %}
+              </p>
+            </div>
+            <div class="text-right">
+              <div class="font-mono text-sm font-semibold">{{ workout.duration_minutes }} min</div>
+              <a href="{{ url_for('workouts.edit_workout', workout_id=workout.workout_id) }}" class="dp-key dp-key--sm mt-1">Edit</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dp-meta m-0 mb-3">No workouts recorded for {{ selected_date.isoformat() }}.</p>
+      <a href="{{ url_for('workouts.new_workout') }}" class="dp-key dp-key--sm">+ Log Workout</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Bay 04: 7-Day Summaries -->
+<section class="dp-grid-2 mb-6">
+  <div class="dp-field">
+    <div class="dp-bay-header">
+      <span class="dp-field-label">7-Day Calorie History</span>
+      <span class="dp-field-label">Ending {{ selected_date.isoformat() }}</span>
+    </div>
+    <div class="dp-bar-grid">
+      {% for day in calorie_history %}
+        <div class="dp-bar-col">
+          <span class="dp-field-label">{{ day.calories }}</span>
+          <div class="dp-bar-rail">
+            <div class="dp-bar-fill" style="height: {{ day.bar_pct }}%;"></div>
+          </div>
+          <span class="dp-field-label">{{ day.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="dp-field">
+    <div class="dp-bay-header">
+      <span class="dp-field-label">7-Day Training Minutes</span>
+      <span class="dp-field-label">{{ workout_7d.total_workouts }} sessions &middot; {{ workout_7d.total_minutes }} min</span>
+    </div>
+    <div class="dp-bar-grid">
+      {% for day in workout_7d.days %}
+        <div class="dp-bar-col">
+          <span class="dp-field-label">{{ day.minutes }}m</span>
+          <div class="dp-bar-rail">
+            <div class="dp-bar-fill" style="height: {{ day.bar_pct }}%;"></div>
+          </div>
+          <span class="dp-field-label">{{ day.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Bay 05: Recent 5 Meals & Recent 5 Workouts -->
+<section class="dp-grid-2">
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">04A</span> Recent Meals (Last 5)</span>
+      <a href="{{ url_for('nutrition.meals') }}" class="dp-key dp-key--sm">All Meals</a>
+    </div>
+    {% if recent_meals %}
+      <div class="dp-table-wrap">
+        <table class="dp-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Calories</th>
+              <th>P / C / F (g)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for meal in recent_meals %}
+              <tr>
+                <td class="font-mono text-sm">{{ meal.meal_date.isoformat() }}</td>
+                <td><span class="dp-badge">{{ meal.meal_type }}</span></td>
+                <td class="font-mono font-semibold">{{ meal.totals.calories }} kcal</td>
+                <td class="font-mono text-sm">{{ meal.totals.protein }} / {{ meal.totals.carbs }} / {{ meal.totals.fat }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="dp-meta m-0">No recent meals logged.</p>
+    {% endif %}
+  </div>
+
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">04B</span> Recent Workouts (Last 5)</span>
+      <a href="{{ url_for('workouts.workouts') }}" class="dp-key dp-key--sm">All Workouts</a>
+    </div>
+    {% if recent_workouts %}
+      <div class="dp-table-wrap">
+        <table class="dp-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Exercise</th>
+              <th>Type</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for workout in recent_workouts %}
+              <tr>
+                <td class="font-mono text-sm">{{ workout.workout_date.isoformat() }}</td>
+                <td class="font-medium">{{ workout.exercise_name }}</td>
+                <td><span class="dp-badge">{{ workout.workout_type }}</span></td>
+                <td class="font-mono font-semibold">{{ workout.duration_minutes }} min</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="dp-meta m-0">No recent workouts logged.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ error_code|default(404) }} | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">ERR {{ error_code|default(404) }}</span> Status</span>
+    <h1 class="dp-opening-title">{{ error_title|default("Record Not Found") }}</h1>
+    <p class="dp-opening-sub">
+      {{ error_message|default("The requested page or record does not exist or belongs to another user.") }}
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <a href="{{ url_for('dashboard.index') if session.get('user_id') else url_for('auth.login') }}" class="dp-key dp-key--accent">
+      Return Home
+    </a>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Fitness &amp; Nutrition Tracker{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              chassis: "#cbd0d2",
+              raised: "#e7eaeb",
+              well: "#b6bec2",
+              ink: "#181e22",
+              label: "#414b52",
+              field: "#20272b",
+              accent: "#f15b22"
+            },
+            fontFamily: {
+              sans: ['"Host Grotesk"', '"Industrial Host"', "system-ui", "sans-serif"],
+              mono: ['"IBM Plex Mono"', '"Industrial Plex"', "ui-monospace", "monospace"]
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/industrial.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="dp-skip-link">Skip to main content</a>
+
+  <div class="dp-shell">
+    <div class="dp-chassis">
+      <span class="dp-screw dp-screw--tl" aria-hidden="true"></span>
+      <span class="dp-screw dp-screw--tr" aria-hidden="true"></span>
+      <span class="dp-screw dp-screw--bl" aria-hidden="true"></span>
+      <span class="dp-screw dp-screw--br" aria-hidden="true"></span>
+
+      <header class="dp-topbar">
+        <a href="{{ url_for('dashboard.index') if session.get('user_id') else url_for('auth.login') }}" class="dp-brand">
+          <span class="dp-brand-mark" aria-hidden="true">FN</span>
+          <span class="dp-brand-text">
+            <span class="dp-brand-title">NutriLog // Unit 01</span>
+            <span class="dp-label">Fitness &amp; Nutrition Instrument</span>
+          </span>
+        </a>
+
+        {% if session.get('user_id') %}
+          <button
+            type="button"
+            id="nav-toggle"
+            class="dp-key dp-nav-toggle"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            Menu
+          </button>
+
+          <nav id="primary-nav" class="dp-nav-bank" aria-label="Primary navigation">
+            <a
+              href="{{ url_for('dashboard.index') }}"
+              class="dp-key {% if request.endpoint == 'dashboard.index' %}dp-key--active{% endif %}"
+            >
+              <span class="dp-lamp {% if request.endpoint == 'dashboard.index' %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              Dashboard
+            </a>
+            <a
+              href="{{ url_for('nutrition.foods') }}"
+              class="dp-key {% if request.endpoint == 'nutrition.foods' %}dp-key--active{% endif %}"
+            >
+              <span class="dp-lamp {% if request.endpoint == 'nutrition.foods' %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              Foods
+            </a>
+            <a
+              href="{{ url_for('nutrition.meals') }}"
+              class="dp-key {% if request.endpoint and request.endpoint.startswith('nutrition.') and request.endpoint != 'nutrition.foods' %}dp-key--active{% endif %}"
+            >
+              <span class="dp-lamp {% if request.endpoint and request.endpoint.startswith('nutrition.') and request.endpoint != 'nutrition.foods' %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              Meals
+            </a>
+            <a
+              href="{{ url_for('workouts.workouts') }}"
+              class="dp-key {% if request.endpoint and request.endpoint.startswith('workouts.') %}dp-key--active{% endif %}"
+            >
+              <span class="dp-lamp {% if request.endpoint and request.endpoint.startswith('workouts.') %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              Workouts
+            </a>
+            <a
+              href="{{ url_for('auth.profile') }}"
+              class="dp-key {% if request.endpoint == 'auth.profile' %}dp-key--active{% endif %}"
+              title="Account Profile"
+            >
+              <span class="dp-lamp {% if request.endpoint == 'auth.profile' %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              {{ session.get('user_name', 'Profile') }}
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="dp-key dp-key--danger">Logout</button>
+            </form>
+          </nav>
+        {% else %}
+          <nav class="dp-nav-bank is-open" aria-label="Authentication navigation">
+            <a
+              href="{{ url_for('auth.login') }}"
+              class="dp-key {% if request.endpoint == 'auth.login' %}dp-key--active{% endif %}"
+            >
+              <span class="dp-lamp {% if request.endpoint == 'auth.login' %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              Login
+            </a>
+            <a
+              href="{{ url_for('auth.register') }}"
+              class="dp-key {% if request.endpoint == 'auth.register' %}dp-key--active{% endif %}"
+            >
+              <span class="dp-lamp {% if request.endpoint == 'auth.register' %}dp-lamp--on{% endif %}" aria-hidden="true"></span>
+              Register
+            </a>
+          </nav>
+        {% endif %}
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="dp-flash-stack" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="dp-flash dp-flash--{{ category if category in ['success', 'error', 'info'] else 'info' }}">
+                <span class="dp-label">[{{ category }}]</span>
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main id="main-content">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="dp-footer">
+        <div>
+          <p class="dp-label m-0 mb-1">Notice // Tracking Tool Only</p>
+          <p class="dp-meta m-0">
+            This application records user-entered meals and workouts for personal tracking only.
+            It does not diagnose conditions, prescribe diets, or replace qualified medical or nutritional advice.
+          </p>
+        </div>
+        <div class="flex flex-col gap-1 sm:items-end">
+          <span class="dp-label">Nutrition Reference Basis</span>
+          <span class="dp-meta">Per 100 g &middot; USDA FoodData Central &amp; IFCT 2017</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/nav.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

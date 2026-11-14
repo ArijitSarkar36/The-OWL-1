@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Meal History | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 03</span> Nutrition Diary</span>
+    <h1 class="dp-opening-title">Meal History</h1>
+    <p class="dp-opening-sub">
+      Review logged meals grouped by date, inspect daily nutrient totals, or update any entry.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('nutrition.new_meal') }}" class="dp-dial-btn">
+      <span class="dp-dial-icon" aria-hidden="true">+</span>
+      <span class="dp-dial-label">Add<br>Meal</span>
+    </a>
+    <a href="{{ url_for('nutrition.foods') }}" class="dp-key">Foods</a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<section class="dp-well mb-6">
+  <form method="get" action="{{ url_for('nutrition.meals') }}" class="flex flex-wrap items-end justify-between gap-3">
+    <div class="dp-form-group min-w-[200px]">
+      <label for="meal-filter-date" class="dp-label">Filter by Date</label>
+      <input
+        id="meal-filter-date"
+        name="date"
+        type="date"
+        max="{{ today_str }}"
+        value="{{ filter_date_str }}"
+        class="dp-input"
+      >
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="dp-key dp-key--primary">Apply Date</button>
+      {% if filter_date_str %}
+        <a href="{{ url_for('nutrition.meals') }}" class="dp-key">Show All Dates</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+{% if selected_day_totals is not none %}
+  <section class="dp-field mb-6">
+    <div class="dp-bay-header">
+      <span class="dp-field-label">Daily Summary // {{ filter_date.isoformat() }}</span>
+      <span class="dp-field-label">Computed at query time</span>
+    </div>
+    <div class="dp-grid-4">
+      <div>
+        <span class="dp-field-label">Calories</span>
+        <div class="dp-field-value">{{ selected_day_totals.calories }} <span class="dp-field-unit">kcal</span></div>
+      </div>
+      <div>
+        <span class="dp-field-label">Protein</span>
+        <div class="dp-field-value">{{ selected_day_totals.protein }} <span class="dp-field-unit">g</span></div>
+      </div>
+      <div>
+        <span class="dp-field-label">Carbs</span>
+        <div class="dp-field-value">{{ selected_day_totals.carbs }} <span class="dp-field-unit">g</span></div>
+      </div>
+      <div>
+        <span class="dp-field-label">Fat</span>
+        <div class="dp-field-value">{{ selected_day_totals.fat }} <span class="dp-field-unit">g</span></div>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% if grouped_days %}
+  <div class="flex flex-col gap-6">
+    {% for day in grouped_days %}
+      <section class="dp-panel">
+        <div class="dp-bay-header">
+          <span class="dp-bay-tag">
+            <span class="dp-bay-num">{{ day.date.isoformat() }}</span>
+            {{ day.date.strftime('%A, %d %b %Y') }}
+          </span>
+          <span class="dp-badge dp-badge--accent">
+            Day Total: {{ day.totals.calories }} kcal &middot; P {{ day.totals.protein }}g &middot; C {{ day.totals.carbs }}g &middot; F {{ day.totals.fat }}g
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          {% for meal in day.meals %}
+            <article class="dp-well">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="dp-badge dp-badge--accent">{{ meal.meal_type }}</span>
+                  <span class="font-mono text-sm font-semibold">
+                    {{ meal.totals.calories }} kcal
+                  </span>
+                  <span class="dp-meta">
+                    (P {{ meal.totals.protein }}g / C {{ meal.totals.carbs }}g / F {{ meal.totals.fat }}g)
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a href="{{ url_for('nutrition.edit_meal', meal_id=meal.meal_id) }}" class="dp-key dp-key--sm">Edit</a>
+                  <form
+                    method="post"
+                    action="{{ url_for('nutrition.remove_meal', meal_id=meal.meal_id) }}"
+                    data-confirm="Delete this {{ meal.meal_type }} meal and all of its food items?"
+                    class="m-0"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="dp-key dp-key--sm dp-key--danger">Delete</button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="dp-table-wrap">
+                <table class="dp-table">
+                  <thead>
+                    <tr>
+                      <th>Food</th>
+                      <th>Quantity</th>
+                      <th>Calories</th>
+                      <th>Protein</th>
+                      <th>Carbs</th>
+                      <th>Fat</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in meal['items'] %}
+                      <tr>
+                        <td class="font-medium">{{ item.food_name }}</td>
+                        <td class="font-mono">{{ item.quantity_g }} g</td>
+                        <td class="font-mono">{{ item.nutrition.calories }} kcal</td>
+                        <td class="font-mono">{{ item.nutrition.protein }} g</td>
+                        <td class="font-mono">{{ item.nutrition.carbs }} g</td>
+                        <td class="font-mono">{{ item.nutrition.fat }} g</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+    <nav class="flex items-center justify-between gap-3 mt-6" aria-label="Meal history pagination">
+      {% if page > 1 %}
+        <a href="{{ url_for('nutrition.meals', date=filter_date_str or None, page=page - 1) }}" class="dp-key dp-key--sm">Previous</a>
+      {% else %}
+        <span></span>
+      {% endif %}
+      <span class="dp-meta">Page {{ page }} of {{ total_pages }}</span>
+      {% if page < total_pages %}
+        <a href="{{ url_for('nutrition.meals', date=filter_date_str or None, page=page + 1) }}" class="dp-key dp-key--sm">Next</a>
+      {% else %}
+        <span></span>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <section class="dp-panel text-center py-8">
+    <h2 class="text-xl font-bold m-0 mb-2">
+      {% if filter_date %}No meals recorded on {{ filter_date.isoformat() }}{% else %}No meals logged yet{% endif %}
+    </h2>
+    <p class="dp-meta m-0 mb-4">
+      Log a meal with one or more foods in grams to compute your calories and macros.
+    </p>
+    <a href="{{ url_for('nutrition.new_meal') }}" class="dp-key dp-key--accent">+ Log a Meal</a>
+  </section>
+{% endif %}
+{% endblock %}
+

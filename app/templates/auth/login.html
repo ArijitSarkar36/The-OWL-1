@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Login | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 00</span> Account Access</span>
+    <h1 class="dp-opening-title">Sign In</h1>
+    <p class="dp-opening-sub">
+      Access your personal meal diary, daily macronutrient readout, and workout history.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('auth.register') }}" class="dp-key">New Account</a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<section class="max-w-lg mx-auto">
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">01</span> Credentials</span>
+      <span class="dp-meta">Session Auth</span>
+    </div>
+
+    {% if auth_error %}
+      <div class="dp-flash dp-flash--error mb-4" role="alert">
+        <span class="dp-label">[error]</span>
+        <span>{{ auth_error }}</span>
+      </div>
+    {% endif %}
+
+    <form id="login-form" method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}" class="flex flex-col gap-4" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="dp-form-group">
+        <label for="email" class="dp-label">Email Address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          value="{{ form_data.get('email', '') }}"
+          class="dp-input {% if errors.get('email') %}dp-input--error{% endif %}"
+          placeholder="you@example.com"
+        >
+        {% if errors.get('email') %}
+          <p class="dp-error-text">{{ errors.get('email') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="dp-form-group">
+        <label for="password" class="dp-label">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          class="dp-input {% if errors.get('password') %}dp-input--error{% endif %}"
+          placeholder="Minimum 8 characters"
+        >
+        {% if errors.get('password') %}
+          <p class="dp-error-text">{{ errors.get('password') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button type="submit" class="dp-key dp-key--accent">
+          Login to Console
+        </button>
+        <a href="{{ url_for('auth.register') }}" class="dp-meta underline">
+          Need an account? Register
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+

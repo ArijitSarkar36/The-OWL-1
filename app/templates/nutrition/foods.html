@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Food Catalogue | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 02</span> Shared Reference Table</span>
+    <h1 class="dp-opening-title">Food Catalogue</h1>
+    <p class="dp-opening-sub">
+      All nutrition values are stored per 100 g from USDA FoodData Central and IFCT 2017.
+      Cooked and raw preparations are listed separately.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('nutrition.new_meal') }}" class="dp-dial-btn">
+      <span class="dp-dial-icon" aria-hidden="true">+</span>
+      <span class="dp-dial-label">Log<br>Meal</span>
+    </a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<section class="dp-well mb-6">
+  <form method="get" action="{{ url_for('nutrition.foods') }}" class="flex flex-wrap items-end gap-3">
+    <div class="dp-form-group flex-1 min-w-[210px]">
+      <label for="food-search" class="dp-label">Search Food Name</label>
+      <input
+        id="food-search"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        placeholder="e.g. rice, paneer, egg, dal..."
+        class="dp-input"
+      >
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="submit" class="dp-key dp-key--primary">Search</button>
+      {% if search_query %}
+        <a href="{{ url_for('nutrition.foods') }}" class="dp-key">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="dp-panel">
+  <div class="dp-bay-header">
+    <span class="dp-bay-tag"><span class="dp-bay-num">01</span> Entries Per 100 g</span>
+    <span class="dp-badge">{{ foods|length }} items</span>
+  </div>
+
+  {% if foods %}
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <thead>
+          <tr>
+            <th>Food Name (per 100 g)</th>
+            <th>Calories (kcal)</th>
+            <th>Protein (g)</th>
+            <th>Carbs (g)</th>
+            <th>Fat (g)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for food in foods %}
+            <tr>
+              <td class="font-medium">{{ food.food_name }}</td>
+              <td class="font-mono font-semibold">{{ food.calories_per_100g }}</td>
+              <td class="font-mono">{{ food.protein_per_100g }}</td>
+              <td class="font-mono">{{ food.carbs_per_100g }}</td>
+              <td class="font-mono">{{ food.fat_per_100g }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="dp-well text-center py-8">
+      <p class="font-semibold m-0 mb-2">No foods matched "{{ search_query }}"</p>
+      <p class="dp-meta m-0 mb-4">Try a simpler keyword such as rice, egg, chicken, or dal.</p>
+      <a href="{{ url_for('nutrition.foods') }}" class="dp-key dp-key--sm">Show All Foods</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+

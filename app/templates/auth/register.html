@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Register | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 00</span> Account Setup</span>
+    <h1 class="dp-opening-title">Create Account</h1>
+    <p class="dp-opening-sub">
+      Create an isolated user record for your meals, calculated macros, and workouts.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('auth.login') }}" class="dp-key">Sign In</a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<section class="max-w-2xl mx-auto">
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">01</span> Registration</span>
+      <span class="dp-meta">Passwords hashed on server</span>
+    </div>
+
+    <div id="register-client-error" class="dp-flash dp-flash--error mb-4 hidden" role="alert"></div>
+
+    <form id="register-form" method="post" action="{{ url_for('auth.register') }}" class="flex flex-col gap-4" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="dp-grid-2">
+        <div class="dp-form-group">
+          <label for="full_name" class="dp-label">Full Name *</label>
+          <input
+            id="full_name"
+            name="full_name"
+            type="text"
+            maxlength="100"
+            required
+            value="{{ form_data.get('full_name', '') }}"
+            class="dp-input {% if errors.get('full_name') %}dp-input--error{% endif %}"
+            placeholder="Aarav Sharma"
+          >
+          {% if errors.get('full_name') %}
+            <p class="dp-error-text">{{ errors.get('full_name') }}</p>
+          {% endif %}
+        </div>
+
+        <div class="dp-form-group">
+          <label for="email" class="dp-label">Email Address *</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            maxlength="255"
+            required
+            value="{{ form_data.get('email', '') }}"
+            class="dp-input {% if errors.get('email') %}dp-input--error{% endif %}"
+            placeholder="aarav@example.com"
+          >
+          {% if errors.get('email') %}
+            <p class="dp-error-text">{{ errors.get('email') }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="dp-grid-2">
+        <div class="dp-form-group">
+          <label for="password" class="dp-label">Password (min 8 chars) *</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            minlength="8"
+            maxlength="128"
+            required
+            class="dp-input {% if errors.get('password') %}dp-input--error{% endif %}"
+          >
+          {% if errors.get('password') %}
+            <p class="dp-error-text">{{ errors.get('password') }}</p>
+          {% endif %}
+        </div>
+
+        <div class="dp-form-group">
+          <label for="confirm_password" class="dp-label">Confirm Password *</label>
+          <input
+            id="confirm_password"
+            name="confirm_password"
+            type="password"
+            minlength="8"
+            maxlength="128"
+            required
+            class="dp-input {% if errors.get('confirm_password') %}dp-input--error{% endif %}"
+          >
+          {% if errors.get('confirm_password') %}
+            <p class="dp-error-text">{{ errors.get('confirm_password') }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="dp-well">
+        <p class="dp-label m-0 mb-3">Optional Body Measurements (Metric Units)</p>
+        <div class="dp-grid-2">
+          <div class="dp-form-group">
+            <label for="height_cm" class="dp-label">Height (cm)</label>
+            <input
+              id="height_cm"
+              name="height_cm"
+              type="number"
+              step="0.1"
+              min="50"
+              max="300"
+              value="{{ form_data.get('height_cm', '') }}"
+              class="dp-input {% if errors.get('height_cm') %}dp-input--error{% endif %}"
+              placeholder="e.g. 175"
+            >
+            {% if errors.get('height_cm') %}
+              <p class="dp-error-text">{{ errors.get('height_cm') }}</p>
+            {% endif %}
+          </div>
+
+          <div class="dp-form-group">
+            <label for="weight_kg" class="dp-label">Weight (kg)</label>
+            <input
+              id="weight_kg"
+              name="weight_kg"
+              type="number"
+              step="0.1"
+              min="20"
+              max="500"
+              value="{{ form_data.get('weight_kg', '') }}"
+              class="dp-input {% if errors.get('weight_kg') %}dp-input--error{% endif %}"
+              placeholder="e.g. 70.5"
+            >
+            {% if errors.get('weight_kg') %}
+              <p class="dp-error-text">{{ errors.get('weight_kg') }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button type="submit" class="dp-key dp-key--accent">
+          Register Account
+        </button>
+        <a href="{{ url_for('auth.login') }}" class="dp-meta underline">
+          Already registered? Sign in
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/validation.js') }}" defer></script>
+{% endblock %}
+

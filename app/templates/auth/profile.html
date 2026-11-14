@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Profile | Fitness &amp; Nutrition Tracker{% endblock %}
+
+{% block content %}
+<section class="dp-opening">
+  <div>
+    <span class="dp-bay-tag"><span class="dp-bay-num">BAY 05</span> Account Settings</span>
+    <h1 class="dp-opening-title">User Profile</h1>
+    <p class="dp-opening-sub">
+      Update your display name, height (cm), weight (kg), or account password.
+    </p>
+  </div>
+  <div class="dp-control-assembly">
+    <div class="dp-vents" aria-hidden="true">
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+      <span class="dp-vent-slot"></span>
+    </div>
+    <a href="{{ url_for('dashboard.index') }}" class="dp-key">Back to Dashboard</a>
+  </div>
+</section>
+
+<hr class="dp-seam">
+
+<section class="dp-grid-2">
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">01</span> Body &amp; Account Info</span>
+      <span class="dp-meta">{{ user.email }}</span>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.profile') }}" class="flex flex-col gap-4" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update_profile">
+
+      <div class="dp-form-group">
+        <label for="full_name" class="dp-label">Full Name *</label>
+        <input
+          id="full_name"
+          name="full_name"
+          type="text"
+          maxlength="100"
+          required
+          value="{{ profile_form.get('full_name', '') }}"
+          class="dp-input {% if profile_errors.get('full_name') %}dp-input--error{% endif %}"
+        >
+        {% if profile_errors.get('full_name') %}
+          <p class="dp-error-text">{{ profile_errors.get('full_name') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="dp-grid-2">
+        <div class="dp-form-group">
+          <label for="height_cm" class="dp-label">Height (cm)</label>
+          <input
+            id="height_cm"
+            name="height_cm"
+            type="number"
+            step="0.1"
+            min="50"
+            max="300"
+            value="{{ profile_form.get('height_cm', '') }}"
+            class="dp-input {% if profile_errors.get('height_cm') %}dp-input--error{% endif %}"
+          >
+          {% if profile_errors.get('height_cm') %}
+            <p class="dp-error-text">{{ profile_errors.get('height_cm') }}</p>
+          {% endif %}
+        </div>
+
+        <div class="dp-form-group">
+          <label for="weight_kg" class="dp-label">Weight (kg)</label>
+          <input
+            id="weight_kg"
+            name="weight_kg"
+            type="number"
+            step="0.1"
+            min="20"
+            max="500"
+            value="{{ profile_form.get('weight_kg', '') }}"
+            class="dp-input {% if profile_errors.get('weight_kg') %}dp-input--error{% endif %}"
+          >
+          {% if profile_errors.get('weight_kg') %}
+            <p class="dp-error-text">{{ profile_errors.get('weight_kg') }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button type="submit" class="dp-key dp-key--primary">Save Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="dp-panel">
+    <div class="dp-bay-header">
+      <span class="dp-bay-tag"><span class="dp-bay-num">02</span> Change Password</span>
+      <span class="dp-meta">Min 8 characters</span>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.profile') }}" class="flex flex-col gap-4" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="change_password">
+
+      <div class="dp-form-group">
+        <label for="current_password" class="dp-label">Current Password *</label>
+        <input
+          id="current_password"
+          name="current_password"
+          type="password"
+          required
+          class="dp-input {% if password_errors.get('current_password') %}dp-input--error{% endif %}"
+        >
+        {% if password_errors.get('current_password') %}
+          <p class="dp-error-text">{{ password_errors.get('current_password') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="dp-form-group">
+        <label for="new_password" class="dp-label">New Password *</label>
+        <input
+          id="new_password"
+          name="new_password"
+          type="password"
+          minlength="8"
+          maxlength="128"
+          required
+          class="dp-input {% if password_errors.get('new_password') %}dp-input--error{% endif %}"
+        >
+        {% if password_errors.get('new_password') %}
+          <p class="dp-error-text">{{ password_errors.get('new_password') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="dp-form-group">
+        <label for="confirm_password" class="dp-label">Confirm New Password *</label>
+        <input
+          id="confirm_password"
+          name="confirm_password"
+          type="password"
+          minlength="8"
+          maxlength="128"
+          required
+          class="dp-input {% if password_errors.get('confirm_password') %}dp-input--error{% endif %}"
+        >
+        {% if password_errors.get('confirm_password') %}
+          <p class="dp-error-text">{{ password_errors.get('confirm_password') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="pt-2">
+        <button type="submit" class="dp-key dp-key--accent">Update Password</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
